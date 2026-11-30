@@ -58,7 +58,8 @@ al proyecto.
 
 La lámina `letter-w` se redibujó a mano con una cuadrícula de 3 × 3 y una
 porción de mantequilla, porque la versión de Fluent resultaba demasiado
-recargada de líneas al tamaño real de la pizarra.
+recargada de líneas al tamaño real de la pizarra. Se quitaron los dos trazos
+decorativos sueltos de la mantequilla que se confundían con la cuadrícula.
 
 La lámina `letter-enye` tampoco se sustituyó por una ilustración externa: se
 redibujó a mano en el estilo de la app para conservar el pico, el cuello largo,
@@ -74,18 +75,20 @@ tienen requisitos de atribución externa.
 | E | Elefante | Elephant | Fluent UI Emoji | `elephant_flat.svg` | Microsoft | MIT | <https://github.com/microsoft/fluentui-emoji/blob/main/assets/Elephant/Flat/elephant_flat.svg> | Transformaciones aplanadas, geometría normalizada a 400 × 400, color sustituido por regiones y detalles, contorno unificado. |
 | G | Gato | Cartoon cat | Openclipart | `17683.svg` | lemmling | Dominio público / CC0 | <https://openclipart.org/detail/17683/cartoon-cat-by-lemmling> | Transformaciones aplanadas, geometría normalizada a 400 × 400, color sustituido por regiones y detalles, contorno unificado. |
 | J | Jirafa | Cartoon giraffe | Openclipart | `17628.svg` | lemmling | Dominio público / CC0 | <https://openclipart.org/detail/17628/cartoon-giraffe-by-lemmling> | Transformaciones aplanadas, arcos rotados convertidos a cúbicas, geometría normalizada, color sustituido por regiones y detalles, contorno unificado. |
-| P | Pingüino | Little penguin | Openclipart | `27563.svg` | lemmling | Dominio público / CC0 | <https://openclipart.org/detail/27563/little-penguin-by-lemmling> | Transformaciones aplanadas, geometría normalizada a 400 × 400, color sustituido por regiones y detalles, contorno unificado. |
-| T | Tortuga | Turtle | Fluent UI Emoji | `turtle_flat.svg` | Microsoft | MIT | <https://github.com/microsoft/fluentui-emoji/blob/main/assets/Turtle/Flat/turtle_flat.svg> | Transformaciones aplanadas, geometría normalizada a 400 × 400, color sustituido por regiones y detalles, contorno unificado. |
+| P | Pingüino | Little penguin | Openclipart | `27563.svg` | lemmling | Dominio público / CC0 | <https://openclipart.org/detail/27563/little-penguin-by-lemmling> | Silueta redibujada con cuerpo, aletas y pies unidos; se conservaron el parche del vientre y los rasgos principales, reduciendo contornos interiores. |
+| T | Tortuga | Turtle | Fluent UI Emoji | `turtle_flat.svg` | Microsoft | MIT | <https://github.com/microsoft/fluentui-emoji/blob/main/assets/Turtle/Flat/turtle_flat.svg> | Silueta lateral redibujada con cabeza redonda, caparazón proporcionado, cola corta y patas suaves; las marcas del caparazón quedan separadas de su contorno. |
 | U | Unicornio | Unicorn | Fluent UI Emoji | `unicorn_flat.svg` | Microsoft | MIT | <https://github.com/microsoft/fluentui-emoji/blob/main/assets/Unicorn/Flat/unicorn_flat.svg> | Transformaciones aplanadas, geometría normalizada a 400 × 400, color sustituido por regiones y detalles, contorno unificado. |
 | V | Vaca | Cartoon cow | Openclipart | `17676.svg` | lemmling | Dominio público / CC0 | <https://openclipart.org/detail/17676/cartoon-cow-by-lemmling> | Transformaciones aplanadas, geometría normalizada, color sustituido por regiones y detalles, contorno unificado. |
-| W | Waffle | Dibujo propio | — | — | — | — | — | Redibujado a mano en `letterDrawings.ts` con cuadrícula de 3 × 3 y mantequilla; sin licencia externa. |
+| W | Waffle | Dibujo propio | — | — | — | — | — | Redibujado a mano en `letterDrawings.ts` con cuadrícula de 3 × 3 y mantequilla, sin trazos decorativos sueltos; sin licencia externa. |
 | Y | Yoyó | Yo-yo | Fluent UI Emoji | `yo-yo_flat.svg` | Microsoft | MIT | <https://github.com/microsoft/fluentui-emoji/blob/main/assets/Yo-yo/Flat/yo-yo_flat.svg> | Transformaciones aplanadas, geometría normalizada a 400 × 400, color sustituido por regiones y detalles, contorno unificado. |
 | Ñ | Ñandú | Dibujo propio | — | — | — | — | — | Redibujado a mano en `letterDrawings.ts`; sin licencia externa. |
 
-Los archivos originales **no se guardan en el repositorio**: solo se conserva la
-geometría derivada en `src/modules/artworks/drawings/importedDrawings.ts` y, en
-el caso del waffle y el ñandú, en `letterDrawings.ts`. Las URL de la tabla
-permiten descargar de nuevo el original si hiciera falta.
+Los archivos originales **no se guardan en el repositorio**: se conserva la
+geometría derivada en `src/modules/artworks/drawings/importedDrawings.ts`. Las
+láminas P y T se redibujaron a mano después de la importación para simplificar
+las siluetas; se mantiene la atribución de sus referencias originales. El
+waffle y el ñandú son dibujos propios de `letterDrawings.ts`. Las URL de la
+tabla permiten consultar de nuevo las fuentes.
 
 ## Proceso de conversión
 
@@ -177,8 +180,9 @@ al ciclo de guardado y lectura.
 
 ## Mantenimiento
 
-- Para cambiar una lámina importada, actualiza el JSON de origen y vuelve a
-  ejecutar el conversor; no edites los paths a mano.
+- Para regenerar una lámina importada, actualiza el SVG original y vuelve a
+  ejecutar el conversor. Las siluetas simplificadas de P y T se mantienen como
+  redibujos manuales en `importedDrawings.ts`.
 - Si se regenera una lámina, los ids `part-NN` pueden cambiar. Los rellenos
   antiguos se conservan en IndexedDB, pero dejan de mostrarse hasta que se
   repinte la lámina.

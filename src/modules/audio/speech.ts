@@ -67,13 +67,41 @@ export interface SpeechPlayer {
   dispose: () => void;
 }
 
-/** Velocidad y tono pensados para una niña de cuatro años. */
+/** Ritmo y tono ligeramente expresivos para una niña pequeña. */
 export const SPEECH_RATE = 0.94;
-export const SPEECH_PITCH = 1.05;
+export const SPEECH_PITCH = 1.03;
 export const SPEECH_LANGUAGE = 'es-ES';
+export const SPEECH_SENTENCE_PAUSE_MS = 600;
 
 /** Evita repetir la misma frase si el motor recibe el mismo aviso dos veces. */
 export const SPEECH_DEDUPE_MS = 3500;
+
+function splitSentencesAtPeriods(text: string): string[] {
+  const sentences: string[] = [];
+  let start = 0;
+
+  for (let index = 0; index < text.length - 1; index += 1) {
+    if (text[index] !== '.' || !/\s/u.test(text[index + 1] ?? '')) {
+      continue;
+    }
+
+    const sentence = text.slice(start, index + 1).trim();
+    if (sentence) {
+      sentences.push(sentence);
+    }
+
+    while (index + 1 < text.length && /\s/u.test(text[index + 1] ?? '')) {
+      index += 1;
+    }
+    start = index + 1;
+  }
+
+  const remainder = text.slice(start).trim();
+  if (remainder) {
+    sentences.push(remainder);
+  }
+  return sentences.length > 0 ? sentences : [text];
+}
 
 export function getNativeSpeechHost(): SpeechHost | null {
   if (typeof window === 'undefined') {
@@ -99,15 +127,22 @@ function isSpainVoice(voice: SpeechVoiceLike): boolean {
   return /^es[-_]ES/i.test(voice.lang);
 }
 
+function isLikelyFemaleVoice(voice: SpeechVoiceLike): boolean {
+  return /\b(helena|laura|sabina|monica|mónica|paulina|lucia|lucía|elena|maria|maría|luciana|carmen|isabel|ana|female|woman|femenina)\b/i.test(voice.name);
+}
+
 /**
- * Prefiere una voz española de España; si no la hay, cualquier voz española y,
- * como último recurso, la voz predeterminada del sistema.
+ * Prefiere una voz española identificable como femenina y de España. Web Speech
+ * no expone el género, así que los nombres de voz solo permiten una estimación.
  */
 export function pickSpeechVoice(
   voices: readonly SpeechVoiceLike[],
 ): SpeechVoiceLike | null {
   const spanish = voices.filter(isSpanishVoice);
+  const femaleSpanish = spanish.filter(isLikelyFemaleVoice);
   return (
+    femaleSpanish.find(isSpainVoice) ??
+    femaleSpanish[0] ??
     spanish.find(isSpainVoice) ??
     spanish[0] ??
     voices.find((voice) => voice.default) ??
@@ -137,6 +172,8 @@ export function createSpeechPlayer(
   let speaking = false;
   let disposed = false;
   let current: SpeechUtteranceLike | null = null;
+  let pauseTimer: ReturnType<typeof setTimeout> | null = null;
+  let speechSequence = 0;
   let lastText = '';
   let lastSpokenAt = Number.NEGATIVE_INFINITY;
 
@@ -157,8 +194,8 @@ export function createSpeechPlayer(
     }
   };
 
-  const finish = (utterance: SpeechUtteranceLike) => {
-    if (current !== utterance) {
+  const finish = (utterance: SpeechUtteranceLike, sequence: number) => {
+    if (current !== utterance || sequence !== speechSequence) {
       return;
     }
     current = null;
@@ -167,6 +204,11 @@ export function createSpeechPlayer(
   };
 
   const stopCurrent = () => {
+    speechSequence += 1;
+    if (pauseTimer !== null) {
+      clearTimeout(pauseTimer);
+      pauseTimer = null;
+    }
     current = null;
     if (host) {
       try {
@@ -206,15 +248,6 @@ export function createSpeechPlayer(
     // Nunca se solapan dos locuciones.
     stopCurrent();
 
-    let utterance: SpeechUtteranceLike;
-    try {
-      utterance = host.createUtterance(clean);
-    } catch {
-      available = false;
-      notify();
-      return false;
-    }
-
     let voice: SpeechVoiceLike | null = null;
     try {
       voice = pickSpeechVoice(host.synth.getVoices());
@@ -222,38 +255,82 @@ export function createSpeechPlayer(
       // Sin lista de voces se intenta la voz predeterminada del sistema.
     }
 
-    utterance.text = clean;
-    utterance.lang = SPEECH_LANGUAGE;
-    utterance.rate = SPEECH_RATE;
-    utterance.pitch = SPEECH_PITCH;
-    utterance.volume = 1;
-    utterance.voice = voice;
-    utterance.onend = () => finish(utterance);
-    utterance.onerror = (event) => {
-      // Cancelar una locución puede disparar un error benigno.
-      if (event?.error !== 'canceled' && event?.error !== 'interrupted') {
-        console.info('[Aprende y Traza] La voz no ha podido hablar.');
+    const sentences = splitSentencesAtPeriods(clean);
+    const sequence = speechSequence;
+
+    const speakSentence = (index: number): boolean => {
+      if (sequence !== speechSequence || disposed || !enabled) {
+        return false;
       }
-      finish(utterance);
+
+      const sentence = sentences[index];
+      if (!sentence) {
+        speaking = false;
+        notify();
+        return false;
+      }
+
+      let utterance: SpeechUtteranceLike;
+      try {
+        utterance = host.createUtterance(sentence);
+      } catch {
+        current = null;
+        speaking = false;
+        available = false;
+        notify();
+        return false;
+      }
+
+      utterance.text = sentence;
+      utterance.lang = SPEECH_LANGUAGE;
+      utterance.rate = SPEECH_RATE;
+      utterance.pitch = SPEECH_PITCH;
+      utterance.volume = 1;
+      utterance.voice = voice;
+      utterance.onend = () => {
+        if (current !== utterance || sequence !== speechSequence) {
+          return;
+        }
+        current = null;
+        if (index + 1 < sentences.length) {
+          pauseTimer = setTimeout(() => {
+            pauseTimer = null;
+            speakSentence(index + 1);
+          }, SPEECH_SENTENCE_PAUSE_MS);
+        } else {
+          speaking = false;
+          notify();
+        }
+      };
+      utterance.onerror = (event) => {
+        // Cancelar una locución puede disparar un error benigno.
+        if (event?.error !== 'canceled' && event?.error !== 'interrupted') {
+          console.info('[Aprende y Traza] La voz no ha podido hablar.');
+        }
+        finish(utterance, sequence);
+      };
+
+      current = utterance;
+      try {
+        host.synth.speak(utterance);
+      } catch {
+        current = null;
+        speaking = false;
+        available = false;
+        notify();
+        return false;
+      }
+      return true;
     };
 
-    current = utterance;
     speaking = true;
-    lastText = clean;
-    lastSpokenAt = timestamp;
     notify();
-
-    try {
-      host.synth.speak(utterance);
-    } catch {
-      current = null;
-      speaking = false;
-      available = false;
-      notify();
-      return false;
+    const started = speakSentence(0);
+    if (started) {
+      lastText = clean;
+      lastSpokenAt = timestamp;
     }
-
-    return true;
+    return started;
   };
 
   const cancel = () => {

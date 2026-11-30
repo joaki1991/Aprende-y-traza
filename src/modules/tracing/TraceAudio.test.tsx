@@ -174,7 +174,7 @@ describe('audio del ejercicio de trazado', () => {
     const { speech } = renderTrace();
 
     expect(speech.spoken[0]).toContain('Vamos a trazar la A');
-    expect(speech.spoken[0]).toContain('Baja desde la punta hacia la izquierda');
+    expect(speech.spoken[0]).toContain('Baja desde la punta con un palito inclinado');
   });
 
   it('suena un pasito y lee la siguiente instrucción solo al acertar', async () => {
@@ -184,7 +184,7 @@ describe('audio del ejercicio de trazado', () => {
 
     expect(effects.played).toEqual(['step']);
     expect(speech.spoken.at(-1)).toContain('¡Muy bien!');
-    expect(speech.spoken.at(-1)).toContain('Vuelve arriba y baja hacia la derecha');
+    expect(speech.spoken.at(-1)).toContain('Vuelve arriba y baja con otro palito inclinado');
 
     await waitForNextStroke();
   });

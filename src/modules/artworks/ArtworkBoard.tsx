@@ -15,6 +15,8 @@ import {
   DEFAULT_DOODLE_COLOR,
   DOODLE_BRUSH_SIZES,
   DOODLE_COLORS,
+  RAINBOW_COLOR,
+  RAINBOW_SWATCH,
   type DoodleStroke,
 } from '@/modules/tracing/drawing';
 import type { StickerKind } from '@/modules/rewards/rewards';
@@ -384,7 +386,9 @@ export function ArtworkBoard({ artworkId, template }: ArtworkBoardProps) {
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                style={{ '--swatch': option.value } as CSSProperties}
+                style={{
+                  '--swatch': option.value === RAINBOW_COLOR ? RAINBOW_SWATCH : option.value,
+                } as CSSProperties}
                 aria-label={`Color ${option.name}`}
                 aria-pressed={color === option.value}
                 onClick={() => setColor(option.value)}

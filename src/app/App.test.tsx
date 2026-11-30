@@ -94,7 +94,7 @@ describe('App', () => {
     renderAt('#/aprender/mayusculas/upper-a');
 
     expect(screen.getByRole('heading', { level: 1, name: 'La A' })).toBeInTheDocument();
-    expect(screen.getByText(/baja desde la punta hacia la izquierda/i)).toBeInTheDocument();
+    expect(screen.getByText(/baja desde la punta con un palito inclinado/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /volver a las letras/i })).toHaveAttribute(
       'href',
       '#/aprender/mayusculas',

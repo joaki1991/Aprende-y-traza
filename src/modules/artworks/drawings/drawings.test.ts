@@ -8,6 +8,7 @@ import {
   getDrawing,
   hasDrawing,
 } from './index';
+import { flowerHeadPath } from './shapes';
 
 const LETTER_GLYPHS = LESSON_PACKS.filter((pack) => pack.scriptId !== 'digits').flatMap((pack) =>
   pack.characters.map((character) => character.glyph),
@@ -68,8 +69,6 @@ describe('catálogo de láminas', () => {
       'letter-e',
       'letter-g',
       'letter-j',
-      'letter-p',
-      'letter-t',
       'letter-u',
       'letter-v',
       'letter-y',
@@ -81,6 +80,102 @@ describe('catálogo de láminas', () => {
       expect(drawing.regions.length).toBeGreaterThanOrEqual(3);
       expect(drawing.regions.every((region) => region.id.startsWith('part-'))).toBe(true);
     }
+
+    for (const id of ['letter-p', 'letter-t']) {
+      const drawing = getDrawing(id);
+      if (!drawing) {
+        throw new Error(`Falta la lámina importada ${id}`);
+      }
+      expect(drawing.regions.length).toBeGreaterThanOrEqual(2);
+      expect(drawing.regions.every((region) => region.id.startsWith('part-'))).toBe(true);
+    }
+  });
+
+  it('no dibuja brillos blancos sobre la arena coloreable de la isla', () => {
+    const drawing = getDrawing('letter-i');
+
+    expect(drawing?.details?.some((detail) => detail.stroke === '#ffffff')).toBe(false);
+  });
+
+  it('usa siluetas continuas en el conejo, el dinosaurio y la rana', () => {
+    for (const id of ['letter-c', 'letter-d', 'letter-r']) {
+      const body = getDrawing(id)?.regions.find((region) => region.id === 'body');
+
+      expect(body, id).toBeDefined();
+      expect(body?.d.match(/M/g), id).toHaveLength(1);
+      expect(body?.d.endsWith('Z'), id).toBe(true);
+    }
+  });
+
+  it('mantiene una silueta principal limpia en los dibujos retocados', () => {
+    const mainRegions = [
+      ['letter-h', 'scoop-bottom'],
+      ['letter-k', 'body'],
+      ['letter-l', 'mane'],
+      ['letter-o', 'body'],
+      ['letter-p', 'part-02'],
+      ['letter-t', 'part-01'],
+      ['letter-r', 'body'],
+    ] as const;
+
+    for (const [id, regionId] of mainRegions) {
+      const region = getDrawing(id)?.regions.find((candidate) => candidate.id === regionId);
+
+      expect(region, `${id}:${regionId}`).toBeDefined();
+      expect(region?.d.match(/M/g), `${id}:${regionId}`).toHaveLength(1);
+    }
+
+    expect(getDrawing('letter-d')?.details).toHaveLength(4);
+    expect(getDrawing('letter-r')?.details).toHaveLength(8);
+  });
+
+  it('evita trazos sueltos en el waffle y líneas que salen del caparazón', () => {
+    const waffle = getDrawing('letter-w');
+    const turtle = getDrawing('letter-t');
+
+    expect(waffle?.details).toBeUndefined();
+    expect(turtle?.details).toHaveLength(4);
+    for (const detail of turtle?.details ?? []) {
+      expect(detail.d.match(/M/g)).toHaveLength(1);
+    }
+  });
+
+  it('mantiene un solo borde en el hueco del donut y siluetas limpias en el zorro', () => {
+    const donut = getDrawing('number-0');
+    const dough = donut?.regions.find((region) => region.id === 'dough');
+    const glaze = donut?.regions.find((region) => region.id === 'glaze');
+    const fox = getDrawing('letter-z');
+
+    expect(dough?.d).toContain('M142 208');
+    expect(glaze?.d).toContain('M142 208');
+    expect(donut?.details?.some((detail) => detail.stroke === '#ffffff')).toBe(false);
+    expect(fox?.regions.map((region) => region.id)).not.toContain('cheek-left');
+    expect(fox?.regions.map((region) => region.id)).not.toContain('cheek-right');
+    for (const region of fox?.regions ?? []) {
+      expect(region.d.match(/M/g)).toHaveLength(1);
+    }
+  });
+
+  it('dibuja las flores del tres con un contorno limpio y único', () => {
+    const drawing = getDrawing('number-3');
+    const flowers = drawing?.regions.filter((region) => region.id.startsWith('flower-')) ?? [];
+
+    expect(flowers).toHaveLength(3);
+    for (const flower of flowers) {
+      expect(flower.d.match(/M/g)).toHaveLength(1);
+      expect(flower.d).toContain('A');
+      expect(flower.d.endsWith('Z')).toBe(true);
+    }
+    expect(flowerHeadPath(200, 200, 50).match(/M/g)).toHaveLength(1);
+  });
+
+  it('mantiene separados los nudos y cordones de los cinco globos', () => {
+    const drawing = getDrawing('number-5');
+    const knots = drawing?.regions.filter((region) => region.id.endsWith('-knot')) ?? [];
+    const strings = drawing?.details?.filter((detail) => detail.width === 4) ?? [];
+
+    expect(knots).toHaveLength(5);
+    expect(strings).toHaveLength(5);
   });
 
   it('descarta identificadores que no existen', () => {

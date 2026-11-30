@@ -40,11 +40,11 @@ describe('frases del ejercicio', () => {
     }
 
     expect(traceIntroInstruction(trace, 'A', 'la')).toBe(
-      'Vamos a trazar la A. Baja desde la punta hacia la izquierda.',
+      'Vamos a trazar la A. Baja desde la punta con un palito inclinado.',
     );
     expect(traceNextInstruction(trace, 1)).toContain('Vuelve arriba');
     expect(traceSuccessMessage(trace, 1)).toBe(
-      '¡Muy bien! Ahora: Vuelve arriba y baja hacia la derecha.',
+      '¡Muy bien! Ahora: Vuelve arriba y baja con otro palito inclinado.',
     );
   });
 

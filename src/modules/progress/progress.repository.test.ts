@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DB_NAME, closeDatabase, putRecord } from '@/modules/storage/db';
 import { PLAYGROUND_ARTWORK_ID, createEmptyArtwork } from '@/modules/artworks/artwork.types';
 import type { ArtworkState, PlacedSticker } from '@/modules/artworks/artwork.types';
+import { RAINBOW_COLOR } from '@/modules/tracing/drawing';
 import { PROGRESS_SCHEMA_VERSION, createEmptyProgress } from './progress.types';
 import {
   addStars,
@@ -358,20 +359,26 @@ describe('progress.repository', () => {
 
     const artwork: ArtworkState = {
       ...createEmptyArtwork('letter-a', 999),
-      fills: { body: '#ff6fa5' },
+      fills: { body: '#ff6fa5', muzzle: RAINBOW_COLOR },
       strokes: [
         { color: '#4a3a48', widthRatio: 0.03, points: [{ x: 0.1, y: 0.2 }, { x: 0.4, y: 0.5 }] },
+        { color: RAINBOW_COLOR, widthRatio: 0.03, points: [{ x: 0.2, y: 0.3 }, { x: 0.5, y: 0.6 }] },
       ],
       stickers: [{ id: 'sticker-1', kind: 'star', x: 0.3, y: 0.4, scale: 0.2 }],
     };
 
     const updated = await saveArtwork(artwork);
-    expect(updated.artworks['letter-a']?.fills).toEqual({ body: '#ff6fa5' });
+    expect(updated.artworks['letter-a']?.fills).toEqual({
+      body: '#ff6fa5',
+      muzzle: RAINBOW_COLOR,
+    });
     expect(updated.artworks['letter-a']?.unlockedAt).toBe(unlockedAt);
     expect(updated.artworks['letter-a']?.updatedAt).toBeGreaterThan(0);
 
     const stored = await loadProgress();
     expect(stored.artworks['letter-a']?.stickers).toEqual(artwork.stickers);
+    expect(stored.artworks['letter-a']?.fills.muzzle).toBe(RAINBOW_COLOR);
+    expect(stored.artworks['letter-a']?.strokes[1]?.color).toBe(RAINBOW_COLOR);
     expect(stored.stars).toBe(1);
   });
 

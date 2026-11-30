@@ -271,7 +271,7 @@ La reproducción automática se intenta al arrancar. Si el navegador la bloquea,
 
 **Voz**
 
-- `speech.ts`: envuelve `SpeechSynthesis` sin dependencias. Prefiere una voz `es-ES`, luego cualquier voz española y, si no existe, la predeterminada del sistema.
+- `speech.ts`: envuelve `SpeechSynthesis` sin dependencias. Prefiere una voz española identificable como femenina (primero `es-ES`), luego cualquier voz española y, si no existe, la predeterminada del sistema. El navegador no expone metadatos de género y el timbre depende del sistema operativo; la app añade 600 ms de pausa tras cada punto y seguido, mientras las comas las interpreta el sintetizador.
 - `speechPreferences.ts`: guarda `aprende-y-traza.speech.enabled` en `localStorage`.
 - Cancelar una locución antes de empezar otra impide solapamientos; una ventana de 3,5 s descarta la misma frase repetida para no saturar. Los errores de `canceled`/`interrupted` se ignoran y cualquier otro fallo se registra en consola sin romper la app.
 - `traceNarration.ts` es la fuente única de las frases escritas y habladas del ejercicio: la pantalla las muestra con Mochi y la voz lee exactamente el mismo texto. No hay un segundo sistema de instrucciones.

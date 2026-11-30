@@ -708,3 +708,24 @@ La puntuación es `0.45 × cobertura + 0.35 × precisión + 0.20 × dirección`.
 - El panel usa un icono de ajustes con `aria-label` en lugar de texto, coherente con una niña que aún no lee; los adultos encuentran los tres estados de un vistazo.
 - No se añaden ajustes de volumen: el volumen base está calibrado en código para evitar que un control accidental deje la app muda o demasiado alta.
 
+---
+
+## ADR-039 — Priorizar voces españolas femeninas e instrucciones infantiles
+
+**Fecha:** 2026-11-30 · **Estado:** aceptada
+
+**Contexto:** las instrucciones del trazado y la locución deben resultar más cercanas a una niña pequeña, mantener el funcionamiento offline y evitar una voz que suene acelerada o aguda.
+
+**Decisión:**
+
+- Mantener `SpeechSynthesis` del dispositivo: no añadir descargas, servicios remotos ni un modelo de voz empaquetado.
+- Priorizar voces españolas cuyos nombres permitan identificarlas como femeninas; dentro de ese grupo, preferir `es-ES`. Si la API no permite inferirlo, continuar con la mejor voz española disponible y documentar esa limitación.
+- Usar velocidad `0.94` y tono `1.03`. Separar la locución en los puntos y seguido con una pausa adicional de 600 ms, manteniendo intacto el texto de cada fragmento y dejando las comas al sintetizador.
+- Escribir las instrucciones infantiles en el catálogo de trazos, usando analogías como «palito» y «barriguita» sin cambiar geometría, secuencia ni dirección.
+
+**Consecuencias:**
+
+- No se puede garantizar el género ni la naturalidad de la voz: `SpeechSynthesis` no publica esos metadatos y depende de las voces instaladas en cada dispositivo.
+- El timbre y la entonación dependen del sintetizador del sistema; la pausa adicional tras los puntos es consistente y las pausas de coma siguen dependiendo del sistema.
+- La pantalla y la voz siguen compartiendo las mismas instrucciones del catálogo.
+

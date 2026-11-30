@@ -3,7 +3,10 @@ import {
   DEFAULT_DOODLE_BRUSH,
   DOODLE_BRUSH_SIZES,
   DOODLE_COLORS,
+  RAINBOW_COLOR,
+  RAINBOW_STOPS,
   appendDoodlePoint,
+  doodlePaint,
   doodleStrokeWidth,
   toDoodlePoint,
   type DoodleStroke,
@@ -49,11 +52,15 @@ describe('trazos del lienzo', () => {
     expect(doodleStrokeWidth({ ...stroke, widthRatio: 0.001 }, size)).toBe(3);
   });
 
-  it('define una paleta válida, sin duplicados y con los 17 colores pedidos', () => {
-    expect(DOODLE_COLORS).toHaveLength(17);
+  it('define una paleta válida con un color arcoíris', () => {
+    expect(DOODLE_COLORS).toHaveLength(18);
     expect(new Set(DOODLE_COLORS.map((color) => color.id)).size).toBe(DOODLE_COLORS.length);
     expect(new Set(DOODLE_COLORS.map((color) => color.value)).size).toBe(DOODLE_COLORS.length);
-    expect(DOODLE_COLORS.every((color) => /^#[0-9a-f]{6}$/i.test(color.value))).toBe(true);
+    expect(
+      DOODLE_COLORS.every(
+        (color) => color.value === RAINBOW_COLOR || /^#[0-9a-f]{6}$/i.test(color.value),
+      ),
+    ).toBe(true);
     expect(DOODLE_COLORS.map((color) => color.id)).toEqual(
       expect.arrayContaining([
         'rojo',
@@ -73,8 +80,36 @@ describe('trazos del lienzo', () => {
         'gris',
         'negro',
         'blanco',
+        'arcoiris',
       ]),
     );
+  });
+
+  it('pinta el color arcoíris con un degradado y conserva los colores sólidos', () => {
+    const addedStops: { offset: number; color: string }[] = [];
+    let gradientCalls = 0;
+    const gradient = {
+      addColorStop: (offset: number, color: string) => {
+        addedStops.push({ offset, color });
+      },
+    };
+    const context = {
+      createLinearGradient: () => {
+        gradientCalls += 1;
+        return gradient;
+      },
+    } satisfies Pick<CanvasRenderingContext2D, 'createLinearGradient'>;
+
+    expect(doodlePaint(context, RAINBOW_COLOR, size)).toBe(gradient);
+    expect(addedStops).toEqual(RAINBOW_STOPS);
+    expect(doodlePaint(context, '#ff6fa5', size)).toBe('#ff6fa5');
+    expect(gradientCalls).toBe(1);
+  });
+
+  it('repite tres veces la secuencia del arcoíris en el degradado', () => {
+    expect(
+      RAINBOW_STOPS.filter((stop) => stop.color === '#e8453c').map((stop) => stop.offset),
+    ).toEqual([0, 1 / 3, 2 / 3, 1]);
   });
 
   it('ofrece tres grosores de pincel crecientes y un valor por defecto', () => {

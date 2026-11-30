@@ -4,6 +4,7 @@ import {
   SPEECH_LANGUAGE,
   SPEECH_PITCH,
   SPEECH_RATE,
+  SPEECH_SENTENCE_PAUSE_MS,
   createSpeechPlayer,
   pickSpeechVoice,
   type SpeechHost,
@@ -83,6 +84,56 @@ describe('voz del dispositivo', () => {
     expect(synth.cancel).toHaveBeenCalled();
   });
 
+  it('hace una pausa tras cada punto y continúa con el mismo tono', () => {
+    vi.useFakeTimers();
+    try {
+      const { host, spoken } = createHost([voice('Helena', 'es-ES')]);
+      const player = createSpeechPlayer({ host, initialEnabled: true });
+
+      expect(player.speak('Vamos a trazar la B. Baja despacito.')).toBe(true);
+      expect(spoken.map((utterance) => utterance.text)).toEqual(['Vamos a trazar la B.']);
+      expect(spoken[0]?.rate).toBe(SPEECH_RATE);
+      expect(spoken[0]?.pitch).toBe(SPEECH_PITCH);
+
+      spoken[0]?.onend?.({} as SpeechSynthesisEvent);
+      expect(player.getSnapshot().speaking).toBe(true);
+      vi.advanceTimersByTime(SPEECH_SENTENCE_PAUSE_MS - 1);
+      expect(spoken).toHaveLength(1);
+
+      vi.advanceTimersByTime(1);
+      expect(spoken.map((utterance) => utterance.text)).toEqual([
+        'Vamos a trazar la B.',
+        'Baja despacito.',
+      ]);
+      expect(spoken[1]?.voice?.name).toBe('Helena');
+      spoken[1]?.onend?.({} as SpeechSynthesisEvent);
+      expect(player.getSnapshot().speaking).toBe(false);
+      player.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('cancela también la pausa pendiente', () => {
+    vi.useFakeTimers();
+    try {
+      const { host, spoken, synth } = createHost([voice('España', 'es-ES')]);
+      const player = createSpeechPlayer({ host, initialEnabled: true });
+
+      player.speak('Primero. Después.');
+      spoken[0]?.onend?.({} as SpeechSynthesisEvent);
+      player.cancel();
+      vi.advanceTimersByTime(SPEECH_SENTENCE_PAUSE_MS);
+
+      expect(spoken).toHaveLength(1);
+      expect(player.getSnapshot().speaking).toBe(false);
+      expect(synth.cancel).toHaveBeenCalled();
+      player.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('no repite la misma frase en bucle, pero permite pedirla de nuevo', () => {
     let clock = 0;
     const { host, spoken } = createHost([voice('España', 'es-ES')]);
@@ -122,6 +173,23 @@ describe('voz del dispositivo', () => {
 
     player.setEnabled(false);
     expect(window.localStorage.getItem(SPEECH_ENABLED_STORAGE_KEY)).toBe('false');
+    player.dispose();
+  });
+
+  it('prioriza una voz española femenina y conserva las comas para las pausas', () => {
+    const { host, spoken } = createHost([
+      voice('Jorge', 'es-ES'),
+      voice('Paulina', 'es-MX'),
+      voice('Helena', 'es-ES'),
+    ]);
+    const player = createSpeechPlayer({ host, initialEnabled: true });
+
+    expect(player.speak('Baja con un palito, despacito.')).toBe(true);
+
+    expect(spoken[0]?.voice?.name).toBe('Helena');
+    expect(spoken[0]?.text).toBe('Baja con un palito, despacito.');
+    expect(spoken[0]?.rate).toBe(SPEECH_RATE);
+    expect(spoken[0]?.pitch).toBe(SPEECH_PITCH);
     player.dispose();
   });
 

@@ -11,6 +11,8 @@ El Sprint 7 añade tres capacidades independientes sobre la base del Sprint 6:
 2. Instrucciones habladas con `SpeechSynthesis`, usando exactamente los textos del motor de trazado.
 3. Preferencias separadas de música, efectos y voz, con un panel de sonido accesible desde cualquier pantalla.
 
+Las frases de trazado se adaptan al público infantil con palabras como «palito» y «barriguita». La voz prioriza las voces femeninas españolas disponibles en el dispositivo y conserva la puntuación para que el sintetizador haga sus pausas; no se instala ni descarga otro modelo.
+
 No se añadieron dependencias, archivos de efectos, servicios externos ni API keys. La música del Sprint 6 y el botón global de silencio se mantienen sin cambios.
 
 ## 2. Efectos de sonido
@@ -66,12 +68,12 @@ Todos los sonidos son senos con armónicos suaves, ganancia maestra `0.42` y env
 
 ### Elección de voz
 
-1. Una voz cuyo idioma sea `es-ES`.
-2. Cualquier voz española (`es-*`).
-3. La voz predeterminada del sistema.
-4. La primera voz disponible o ninguna.
+1. Una voz española (`es-*`) identificable como femenina por el nombre, priorizando `es-ES`.
+2. Cualquier voz `es-ES`.
+3. Cualquier voz española (`es-*`).
+4. La voz predeterminada del sistema; como última opción, la primera voz disponible.
 
-La locución usa `lang = 'es-ES'`, velocidad `0.94`, tono `1.05` y volumen `1`. Si el dispositivo no tiene voces instaladas, la app sigue adelante sin voz y sin errores visibles.
+La locución usa `lang = 'es-ES'`, velocidad `0.94`, tono `1.03` y volumen `1`. Se añade una pausa de 600 ms después de cada punto y seguido; cada fragmento conserva su texto y las comas para que el motor del dispositivo aplique las pausas menores. Si el dispositivo no tiene voces instaladas, la app sigue adelante sin voz y sin errores visibles.
 
 ### Ciclo de vida
 
@@ -172,7 +174,7 @@ android/app/build/outputs/apk/debug/app-debug.apk
 
 ## 9. Limitaciones conocidas
 
-- La voz depende de las voces instaladas en el dispositivo. Puede no existir, sonar robótica o cambiar entre Android, Windows y otros navegadores.
+- La voz depende de las voces instaladas en el dispositivo. Puede no existir, sonar robótica o cambiar entre Android, Windows y otros navegadores. `SpeechSynthesis` no expone el género de una voz; se estima a partir de nombres conocidos, por lo que no se puede garantizar una voz femenina en todos los dispositivos.
 - `SpeechSynthesis` no garantiza una voz española: si no hay ninguna, se usa la predeterminada del sistema.
 - En algunos navegadores la lista de voces se carga de forma asíncrona; la app elige la mejor disponible en el momento de hablar.
 - Los efectos Web Audio requieren un contexto de audio; si el dispositivo lo bloquea o no lo ofrece, se desactivan sin romper la app.

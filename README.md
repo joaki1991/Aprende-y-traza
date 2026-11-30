@@ -22,7 +22,7 @@ Aplicación educativa **kawaii** para que una niña de unos 4 años aprenda a tr
 - PWA con manifest, iconos, service worker y funcionamiento offline.
 - Música ambiental local en bucle, con botón global de silencio y preferencia persistida; respeta el bloqueo de reproducción automática del móvil.
 - Efectos de sonido originales sintetizados con Web Audio: victoria al completar, estrella, recompensa desbloqueada y pasos sutiles. Suenan en cola, sin solaparse, y nunca en un trazo rechazado.
-- Instrucciones habladas con `SpeechSynthesis`: anuncia la letra o el número, lee las mismas frases que muestra Mochi y se detiene al completar o salir. Prefiere una voz `es-ES` y funciona aunque el dispositivo no tenga voz.
+- Instrucciones habladas con `SpeechSynthesis`: anuncia la letra o el número, lee las mismas frases infantiles que muestra Mochi y se detiene al completar o salir. Prioriza voces españolas identificables como femeninas y respeta la puntuación del texto; la voz depende de las opciones del dispositivo.
 - Panel de sonido con tres interruptores independientes (Música, Efectos y Voz); cada preferencia se guarda por separado y sobrevive a la recarga.
 - Proyecto Android generado con Capacitor, orientación libre, iconos y splash propios.
 - Diseño adaptable a vertical y horizontal (móvil, tablet y ventana de escritorio) con safe areas y sin scroll horizontal.
@@ -216,7 +216,7 @@ Los tres sistemas son independientes y se pueden combinar como se quiera: músic
 
 ### Voz e instrucciones
 
-- Usa `SpeechSynthesis` nativo, sin API keys ni servicios externos. Prefiere una voz `es-ES`; si no existe, usa otra voz española y, como último recurso, la predeterminada del sistema.
+- Usa `SpeechSynthesis` nativo, sin API keys ni servicios externos. Prioriza voces españolas identificables como femeninas (primero `es-ES`); si no existe, usa otra voz española y, como último recurso, la predeterminada del sistema. El género solo se puede estimar por el nombre que expone el dispositivo.
 - `src/modules/tracing/traceNarration.ts` es la única fuente de las frases del ejercicio. `TraceScreen` muestra esos mismos textos y la voz lee exactamente el mismo contenido: no hay un segundo sistema de instrucciones.
 - Al entrar anuncia la letra o el número y la primera instrucción. Al aceptar un trazo lee el siguiente paso; al fallar ofrece la pista concreta del motor; al completar cancela la voz, suena la victoria y la felicitación espera a que termine la música.
 - Se cancela al salir de la pantalla, al repetir y al completar. Una ventana de 3,5 s evita repetir la misma frase y cada nueva locución cancela la anterior.

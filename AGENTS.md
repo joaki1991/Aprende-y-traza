@@ -109,7 +109,7 @@ La pizarra (`src/modules/artworks/ArtworkBoard.tsx`), su lápiz táctil (`src/mo
 - El historial de deshacer vive en `useStoredArtwork` (30 pasos) y el autoguardado se agrupa con 650 ms de retardo.
 - Las pegatinas se guardan con `id`, `kind`, centro normalizado `x`/`y` y `scale` relativo al ancho. Se arrastran con Pointer Events y se redimensionan con botones grandes.
 - Límites defensivos: `MAX_ARTWORK_STROKES = 400` y `MAX_ARTWORK_STICKERS = 60`.
-- La paleta (`DOODLE_COLORS`) tiene 17 colores y `DOODLE_BRUSH_SIZES` tres grosores. Mantén botones táctiles grandes y el color seleccionado claramente marcado.
+- La paleta (`DOODLE_COLORS`) tiene 18 colores, incluido un degradado arcoíris, y `DOODLE_BRUSH_SIZES` tres grosores. Mantén botones táctiles grandes y el color seleccionado claramente marcado.
 
 El motor educativo vive en `src/modules/tracing/`:
 
@@ -134,7 +134,7 @@ Reglas para ampliar el motor:
 - **Efectos:** `src/modules/audio/soundEffects.ts` sintetiza los patrones `victory`, `star`, `unlock` y `step` con Web Audio. No añadas archivos ni librerías de sonido si la síntesis resuelve el caso.
 - Un único reproductor de efectos encola los sonidos y aplica prioridades. La victoria no debe solaparse con la estrella ni con el desbloqueo, y los pasos sutiles se descartan durante una celebración.
 - La victoria suena **una sola vez por finalización válida** y nunca en trazos incorrectos, incompletos o fuera de orden. Estrella y desbloqueo se reproducen después de `recordPractice`, sin alterar el sistema de recompensas.
-- **Voz:** `src/modules/audio/speech.ts` envuelve `SpeechSynthesis` sin dependencias. Prefiere `es-ES`, luego cualquier voz española y, como último recurso, la predeterminada del sistema.
+- **Voz:** `src/modules/audio/speech.ts` envuelve `SpeechSynthesis` sin dependencias. Prioriza voces españolas identificables como femeninas (primero `es-ES`), luego cualquier voz española y, como último recurso, la predeterminada del sistema. El género no se expone en la API y se estima por el nombre de la voz.
 - Cada locución nueva cancela la anterior y una ventana de 3,5 s descarta la misma frase repetida. Los errores `canceled` e `interrupted` son benignos; el resto se registra en consola sin romper la app.
 - La **fuente única de las instrucciones** es `src/modules/tracing/traceNarration.ts`: la pantalla muestra esas frases y la voz lee exactamente las mismas. No crees textos, mensajes ni un segundo sistema de instrucciones en paralelo.
 - Cancela la voz al desmontar la pantalla, al repetir y al completar el trazado. La felicitación de `TraceCompleteScreen` espera con `remainingMs()` a que termine la música de victoria para no pisarla.

@@ -249,17 +249,17 @@ describe('flujo de trazado de la A', () => {
     goTo('#/aprender/mayusculas/upper-a');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'La A' })).toBeInTheDocument();
-    expect(screen.getByText(/baja desde la punta hacia la izquierda/i)).toBeInTheDocument();
+    expect(screen.getByText(/baja desde la punta con un palito inclinado/i)).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Trazo 1 de 3' })).toBeInTheDocument();
 
     const canvas = screen.getByLabelText(/zona para trazar la letra a/i) as HTMLCanvasElement;
 
     drawStroke(canvas, 0);
-    expect(await screen.findByText(/vuelve arriba y baja hacia la derecha/i)).toBeInTheDocument();
+    expect(await screen.findByText(/vuelve arriba y baja con otro palito inclinado/i)).toBeInTheDocument();
     await waitForNextStroke();
 
     drawStroke(canvas, 1);
-    expect(await screen.findByText(/cruza una línea en el medio/i)).toBeInTheDocument();
+    expect(await screen.findByText(/cruza un palito en el medio/i)).toBeInTheDocument();
     await waitForNextStroke();
 
     drawStroke(canvas, 2);
@@ -331,14 +331,14 @@ describe('flujo de trazado de la A', () => {
     const canvas = screen.getByLabelText(/zona para trazar la letra a/i) as HTMLCanvasElement;
 
     drawStroke(canvas, 0);
-    expect(await screen.findByText(/vuelve arriba y baja hacia la derecha/i)).toBeInTheDocument();
+    expect(await screen.findByText(/vuelve arriba y baja con otro palito inclinado/i)).toBeInTheDocument();
     await waitForNextStroke();
 
     await rotateCanvasTo(LANDSCAPE_RECT);
     expect(screen.getByRole('list', { name: 'Trazo 2 de 3' })).toBeInTheDocument();
 
     drawStroke(canvas, 1, LANDSCAPE_RECT);
-    expect(await screen.findByText(/cruza una línea en el medio/i)).toBeInTheDocument();
+    expect(await screen.findByText(/cruza un palito en el medio/i)).toBeInTheDocument();
     await waitForNextStroke();
 
     drawStroke(canvas, 2, LANDSCAPE_RECT);
@@ -367,7 +367,7 @@ describe('flujo de trazado de la A', () => {
     const canvas = screen.getByLabelText(/zona para trazar la letra a/i) as HTMLCanvasElement;
 
     drawStroke(canvas, 0);
-    expect(await screen.findByText(/vuelve arriba y baja hacia la derecha/i)).toBeInTheDocument();
+    expect(await screen.findByText(/vuelve arriba y baja con otro palito inclinado/i)).toBeInTheDocument();
     await waitForNextStroke();
 
     await rotateCanvasTo(LANDSCAPE_RECT);
@@ -407,7 +407,7 @@ describe('flujo de trazado de minúsculas y números', () => {
     const canvas = screen.getByLabelText(/zona para trazar la letra a/i) as HTMLCanvasElement;
 
     drawStroke(canvas, 0, canvasRect, 'lower-a');
-    expect(await screen.findByText(/baja una línea recta a la derecha/i)).toBeInTheDocument();
+    expect(await screen.findByText(/baja un palito recto a la derecha/i)).toBeInTheDocument();
     await waitForNextStroke();
 
     drawStroke(canvas, 1, canvasRect, 'lower-a');
@@ -511,7 +511,7 @@ describe('recompensas al completar fichas', () => {
     const canvas = screen.getByLabelText(/zona para trazar la letra a/i) as HTMLCanvasElement;
 
     drawStroke(canvas, 0, canvasRect, 'lower-a');
-    expect(await screen.findByText(/baja una línea recta a la derecha/i)).toBeInTheDocument();
+    expect(await screen.findByText(/baja un palito recto a la derecha/i)).toBeInTheDocument();
     await waitForNextStroke();
 
     drawStroke(canvas, 1, canvasRect, 'lower-a');
@@ -762,7 +762,7 @@ describe('pantalla de finalización del trazado', () => {
     goTo('#/aprender/mayusculas/upper-a');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'La A' })).toBeInTheDocument();
-    expect(screen.getByText(/baja desde la punta hacia la izquierda/i)).toBeInTheDocument();
+    expect(screen.getByText(/baja desde la punta con un palito inclinado/i)).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Trazo 1 de 3' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: '¡Bravo!' })).not.toBeInTheDocument();
   });

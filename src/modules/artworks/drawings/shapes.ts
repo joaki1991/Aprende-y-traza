@@ -128,21 +128,62 @@ export function dropPath(cx: number, cy: number, radius: number): string {
   );
 }
 
-/**
- * Flor de cinco pétalos: cinco círculos solapados en un único path.
- * Con relleno `nonzero` los solapes quedan macizos.
- */
+/** Silueta suave de cinco pétalos, con un solo contorno para colorear. */
 export function flowerHeadPath(cx: number, cy: number, radius: number): string {
-  let path = '';
+  const petalCount = 5;
   const petalRadius = radius * 0.58;
-  const distance = radius * 0.56;
-  for (let index = 0; index < 5; index += 1) {
-    const angle = (Math.PI * 2 * index) / 5 - Math.PI / 2;
-    const px = cx + Math.cos(angle) * distance;
-    const py = cy + Math.sin(angle) * distance;
-    path += `${circlePath(px, py, petalRadius)} `;
+  const centerDistance = radius * 0.56;
+  const centers: [number, number][] = Array.from({ length: petalCount }, (_, index) => {
+    const angle = (Math.PI * 2 * index) / petalCount - Math.PI / 2;
+    return [cx + Math.cos(angle) * centerDistance, cy + Math.sin(angle) * centerDistance];
+  });
+  const centerAt = (index: number): [number, number] => {
+    const center = centers[(index + petalCount) % petalCount];
+    if (!center) {
+      throw new Error('Falta el centro de un pétalo.');
+    }
+    return center;
+  };
+  const outerIntersections = centers.map((first, index): [number, number] => {
+    const second = centerAt(index + 1);
+    const dx = second[0] - first[0];
+    const dy = second[1] - first[1];
+    const distance = Math.hypot(dx, dy);
+    const height = Math.sqrt(petalRadius ** 2 - distance ** 2 / 4);
+    const midpointX = (first[0] + second[0]) / 2;
+    const midpointY = (first[1] + second[1]) / 2;
+    const offsetX = (-dy / distance) * height;
+    const offsetY = (dx / distance) * height;
+    const candidates: [number, number][] = [
+      [midpointX + offsetX, midpointY + offsetY],
+      [midpointX - offsetX, midpointY - offsetY],
+    ];
+    const outer = candidates.sort(
+      (left, right) =>
+        Math.hypot(right[0] - cx, right[1] - cy) -
+        Math.hypot(left[0] - cx, left[1] - cy),
+    )[0];
+    if (!outer) {
+      throw new Error('Falta la unión de dos pétalos.');
+    }
+    return outer;
+  });
+  const boundaryAt = (index: number): [number, number] => {
+    const point = outerIntersections[(index + petalCount) % petalCount];
+    if (!point) {
+      throw new Error('Falta el borde de un pétalo.');
+    }
+    return point;
+  };
+  const start = boundaryAt(-1);
+  let path = `M${start[0].toFixed(2)} ${start[1].toFixed(2)}`;
+
+  for (let index = 0; index < petalCount; index += 1) {
+    const end = boundaryAt(index);
+    path += ` A${petalRadius.toFixed(2)} ${petalRadius.toFixed(2)} 0 0 1 ${end[0].toFixed(2)} ${end[1].toFixed(2)}`;
   }
-  return path.trim();
+
+  return `${path} Z`;
 }
 
 /** Rayos triangulares de un sol, todos en una sola región. */

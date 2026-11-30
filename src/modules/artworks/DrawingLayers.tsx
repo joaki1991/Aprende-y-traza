@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
+import { RAINBOW_COLOR, RAINBOW_STOPS } from '@/modules/tracing/drawing';
 import type { ArtworkStroke } from './artwork.types';
 import {
   DRAWING_OUTLINE,
@@ -6,6 +7,16 @@ import {
   type DrawingTemplate,
 } from './drawings';
 import styles from './DrawingLayers.module.css';
+
+function RainbowGradient({ id }: { id: string }) {
+  return (
+    <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="400" y2="400">
+      {RAINBOW_STOPS.map((stop) => (
+        <stop key={stop.offset} offset={`${stop.offset * 100}%`} stopColor={stop.color} />
+      ))}
+    </linearGradient>
+  );
+}
 
 interface FillLayerProps {
   template: DrawingTemplate;
@@ -29,14 +40,28 @@ export function DrawingFillLayer({
   interactive = false,
   onRegionTap,
 }: FillLayerProps) {
+  const rainbowGradientId = `rainbow-fill-${useId().replace(/:/g, '')}`;
+  const hasRainbowFill = !silhouette && Object.values(fills).includes(RAINBOW_COLOR);
+
   return (
     <g aria-hidden="true" data-layer="fills">
+      {hasRainbowFill ? (
+        <defs>
+          <RainbowGradient id={rainbowGradientId} />
+        </defs>
+      ) : null}
       {template.regions.map((region) => (
         <path
           key={region.id}
           d={region.d}
           data-region-id={region.id}
-          fill={silhouette ? '#e5d9ff' : (fills[region.id] ?? 'transparent')}
+          fill={
+            silhouette
+              ? '#e5d9ff'
+              : fills[region.id] === RAINBOW_COLOR
+                ? `url(#${rainbowGradientId})`
+                : (fills[region.id] ?? 'transparent')
+          }
           className={interactive ? styles.region : undefined}
           pointerEvents={interactive ? 'auto' : 'none'}
           onPointerDown={
@@ -55,14 +80,24 @@ export function DrawingFillLayer({
 
 /** Trazos libres guardados, dibujados con coordenadas del `viewBox`. */
 export function DrawingStrokeLayer({ strokes }: { strokes: readonly ArtworkStroke[] }) {
+  const rainbowGradientId = `rainbow-stroke-${useId().replace(/:/g, '')}`;
+  const hasRainbowStroke = strokes.some((stroke) => stroke.color === RAINBOW_COLOR);
+
   return (
     <g aria-hidden="true" data-layer="strokes">
+      {hasRainbowStroke ? (
+        <defs>
+          <RainbowGradient id={rainbowGradientId} />
+        </defs>
+      ) : null}
       {strokes.map((stroke, index) => {
         const width = Math.max(2, stroke.widthRatio * 400);
         const points = stroke.points
           .map((point) => `${(point.x * 400).toFixed(1)},${(point.y * 400).toFixed(1)}`)
           .join(' ');
         const first = stroke.points[0];
+        const paint =
+          stroke.color === RAINBOW_COLOR ? `url(#${rainbowGradientId})` : stroke.color;
 
         if (stroke.points.length < 2) {
           return first ? (
@@ -71,7 +106,7 @@ export function DrawingStrokeLayer({ strokes }: { strokes: readonly ArtworkStrok
               cx={first.x * 400}
               cy={first.y * 400}
               r={width / 2}
-              fill={stroke.color}
+              fill={paint}
             />
           ) : null;
         }
@@ -81,7 +116,7 @@ export function DrawingStrokeLayer({ strokes }: { strokes: readonly ArtworkStrok
             key={`stroke-${index}`}
             points={points}
             fill="none"
-            stroke={stroke.color}
+            stroke={paint}
             strokeWidth={width}
             strokeLinecap="round"
             strokeLinejoin="round"

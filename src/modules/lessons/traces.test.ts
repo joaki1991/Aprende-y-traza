@@ -84,6 +84,16 @@ describe('catálogo de trazos', () => {
     }
   });
 
+  it('usa palabras sencillas para describir los trazos a las niñas y los niños', () => {
+    const instructions = allTraces.flatMap((trace) =>
+      trace.strokes.map((stroke) => stroke.instruction.toLocaleLowerCase('es')),
+    );
+
+    expect(instructions.some((instruction) => instruction.includes('palito'))).toBe(true);
+    expect(instructions.some((instruction) => instruction.includes('barriguita'))).toBe(true);
+    expect(instructions.some((instruction) => /\b(línea|curva|diagonal|arco)\b/.test(instruction))).toBe(false);
+  });
+
   it('tiene identificadores de trazo únicos en todo el catálogo', () => {
     const ids = allTraces.flatMap((trace) => trace.strokes.map((stroke) => stroke.id));
     expect(new Set(ids).size).toBe(ids.length);
